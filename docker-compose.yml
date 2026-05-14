@@ -1,0 +1,52 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: book-catalog-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: book_catalog
+      MYSQL_USER: yiicatalog
+      MYSQL_PASSWORD: yiicatalogpassword
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  web:
+    build: .
+    container_name: book-catalog-web
+    restart: always
+    ports:
+      - "8080:9000"
+    volumes:
+      - ./web:/var/www/html/web
+      - ./config:/var/www/html/config
+      - ./models:/var/www/html/models
+      - ./controllers:/var/www/html/controllers
+      - ./views:/var/www/html/views
+      - ./runtime:/var/www/html/runtime
+      - ./vendor:/var/www/html/vendor
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_NAME: book_catalog
+      DB_USER: yiicatalog
+      DB_PASS: yiicatalogpassword
+
+  nginx:
+    image: nginx:alpine
+    container_name: book-catalog-nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./web:/var/www/html/web
+      - ./config/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - web
+
+volumes:
+  db_data:
